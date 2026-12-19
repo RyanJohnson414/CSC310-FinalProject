@@ -1,0 +1,28 @@
+{
+  "mae": 16266.337275402067,
+  "rmse": 27127.178766947512,
+  "r2": 0.9082158492602102,
+  "features": [
+    "Lot Area",
+    "Overall Qual",
+    "Overall Cond",
+    "Year Built",
+    "Year Remod/Add",
+    "Exter Qual",
+    "Bsmt Qual",
+    "Total Bsmt SF",
+    "Gr Liv Area",
+    "Full Bath",
+    "Half Bath",
+    "Bedroom AbvGr",
+    "TotRms AbvGrd",
+    "Kitchen Qual",
+    "Garage Cars",
+    "Garage Area",
+    "Fireplaces",
+    "Wood Deck SF",
+    "Open Porch SF"
+  ],
+  "train_rows": 2344,
+  "test_rows": 586
+}

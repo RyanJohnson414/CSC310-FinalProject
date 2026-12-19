@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ames House Price Estimator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Ames House Price Estimator</h1>
+    <p>Describe a house and get an estimated sale price from a random forest model trained on Ames, Iowa home sales. Number fields start with typical values from the data.</p>
+  </header>
+
+  <main class="layout">
+    <form id="house-form" novalidate>
+
+      <section class="card">
+        <h2><span class="step">1</span>House and lot</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span class="label">Living area</span>
+            <span class="input-unit"><input type="number" name="gr_liv_area" value="1440" min="300" max="6000" required><span>sq ft</span></span>
+            <span class="hint">Above ground</span>
+          </label>
+          <label class="field">
+            <span class="label">Basement area</span>
+            <span class="input-unit"><input type="number" name="total_bsmt_sf" value="990" min="0" max="6500" required><span>sq ft</span></span>
+            <span class="hint">0 if there is no basement</span>
+          </label>
+          <label class="field">
+            <span class="label">Year built</span>
+            <input type="number" name="year_built" value="1973" min="1850" max="2010" required>
+          </label>
+          <label class="field">
+            <span class="label">Year remodeled</span>
+            <input type="number" name="year_remod" min="1850" max="2010" placeholder="Never remodeled">
+            <span class="hint">Leave empty if never remodeled</span>
+          </label>
+          <label class="field">
+            <span class="label">Garage area</span>
+            <span class="input-unit"><input type="number" name="garage_area" value="480" min="0" max="1500" required><span>sq ft</span></span>
+          </label>
+          <label class="field">
+            <span class="label">Garage size</span>
+            <span class="input-unit"><input type="number" name="garage_cars" value="2" min="0" max="5" required><span>cars</span></span>
+          </label>
+          <label class="field">
+            <span class="label">Wood deck</span>
+            <span class="input-unit"><input type="number" name="wood_deck_sf" value="0" min="0" max="1500" required><span>sq ft</span></span>
+          </label>
+          <label class="field">
+            <span class="label">Open porch</span>
+            <span class="input-unit"><input type="number" name="open_porch_sf" value="25" min="0" max="800" required><span>sq ft</span></span>
+          </label>
+          <label class="field">
+            <span class="label">Lot size</span>
+            <span class="input-unit"><input type="number" name="lot_area" value="9500" min="500" max="250000" required><span>sq ft</span></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">2</span>Rooms</h2>
+        <p class="section-note">Add each room and rate its quality from 1 to 10. The average rating becomes the home's interior quality.</p>
+        <div class="room-head" aria-hidden="true"><span>Room</span><span>Quality</span><span></span></div>
+        <div id="room-list" class="room-list"></div>
+        <button type="button" class="add-room" id="add-room">+ Add room</button>
+        <p class="field-error" id="rooms-error" hidden></p>
+        <p class="room-summary" id="room-summary"></p>
+      </section>
+
+      <section class="card">
+        <h2><span class="step">3</span>Quality and condition</h2>
+        <div class="grid-2">
+          <label class="field">
+            <span class="label">Exterior quality</span>
+            <select name="exter_qual" required data-guide="exterior">
+              <option value="">Select…</option>
+              <option value="5">Excellent</option>
+              <option value="4">Good</option>
+              <option value="3">Average</option>
+              <option value="2">Fair</option>
+              <option value="1">Poor</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Basement quality</span>
+            <select name="bsmt_qual" required data-guide="basement">
+              <option value="">Select…</option>
+              <option value="5">Excellent</option>
+              <option value="4">Good</option>
+              <option value="3">Average</option>
+              <option value="2">Fair</option>
+              <option value="1">Poor</option>
+              <option value="0">No basement</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Overall condition</span>
+            <select name="overall_cond" required data-guide="condition">
+              <option value="">Select…</option>
+              <option value="10">10 · Very excellent</option>
+              <option value="9">9 · Excellent</option>
+              <option value="8">8 · Very good</option>
+              <option value="7">7 · Good</option>
+              <option value="6">6 · Above average</option>
+              <option value="5">5 · Average</option>
+              <option value="4">4 · Below average</option>
+              <option value="3">3 · Fair</option>
+              <option value="2">2 · Poor</option>
+              <option value="1">1 · Very poor</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Fireplaces</span>
+            <input type="number" name="fireplaces" value="1" min="0" max="4" required>
+          </label>
+        </div>
+      </section>
+
+      <button type="submit" class="submit" id="submit-btn">Estimate price</button>
+    </form>
+
+    <aside class="result card" aria-live="polite">
+      <h2>Estimated sale price</h2>
+      <p class="price" id="price">–</p>
+      <p class="range" id="range">Fill in the form and press Estimate price.</p>
+      <dl class="details" id="details" hidden>
+        <div><dt>Interior quality</dt><dd id="qual-used">–</dd></div>
+        <div><dt>Kitchen quality</dt><dd id="kitchen-used">–</dd></div>
+      </dl>
+      <p class="form-error" id="form-error" hidden></p>
+      <p class="model-note" id="model-note">Random forest model · Ames, Iowa sales 2006–2010</p>
+    </aside>
+  </main>
+
+  <div class="guide" id="guide" role="tooltip" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
